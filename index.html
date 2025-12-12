@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreditGuide - Credit Readiness Platform</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Document Upload Screen -->
+    <div id="documents-screen" class="screen active">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Add Your Documents</h1>
+                <p class="header-subtitle">Upload your business documents to get started</p>
+            </div>
+        </header>
+        
+        <main class="content">
+            <div id="empty-state" class="empty-state">
+                <div class="empty-icon">📄</div>
+                <h2>No documents added yet</h2>
+                <p>Start by adding your first document to begin your credit readiness journey</p>
+            </div>
+            
+            <div id="documents-list" class="documents-list" style="display: none;">
+                <!-- Documents will be added here dynamically -->
+            </div>
+            
+            <div id="submit-section" class="submit-section" style="display: none;">
+                <button class="btn-submit" id="submit-and-continue">Submit & Continue to Dashboard</button>
+            </div>
+        </main>
+        
+        <button id="add-document-btn" class="fab">
+            <span class="fab-icon">+</span>
+            <span class="fab-text">Add Document</span>
+        </button>
+    </div>
+
+    <!-- Document Type Selection Modal -->
+    <div id="document-type-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Document Type</h2>
+                <button class="close-btn" id="close-type-modal">&times;</button>
+            </div>
+            <div class="document-types">
+                <div class="document-type-item" data-type="Aadhaar Card">
+                    <span class="doc-icon">🆔</span>
+                    <span>Aadhaar Card</span>
+                </div>
+                <div class="document-type-item" data-type="PAN Card">
+                    <span class="doc-icon">💳</span>
+                    <span>PAN Card</span>
+                </div>
+                <div class="document-type-item" data-type="Bank Passbook">
+                    <span class="doc-icon">🏦</span>
+                    <span>Bank Passbook</span>
+                </div>
+                <div class="document-type-item" data-type="Udyam Registration">
+                    <span class="doc-icon">📋</span>
+                    <span>Udyam Registration</span>
+                </div>
+                <div class="document-type-item" data-type="Community Certificate">
+                    <span class="doc-icon">📜</span>
+                    <span>Community Certificate</span>
+                </div>
+                <div class="document-type-item" data-type="Birth Certificate">
+                    <span class="doc-icon">🎂</span>
+                    <span>Birth Certificate</span>
+                </div>
+                <div class="document-type-item" data-type="Electricity Bill">
+                    <span class="doc-icon">⚡</span>
+                    <span>Electricity Bill</span>
+                </div>
+                <div class="document-type-item" data-type="GST Registration">
+                    <span class="doc-icon">📊</span>
+                    <span>GST Registration</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Screen -->
+    <div id="upload-screen" class="screen">
+        <header class="app-header">
+            <button class="back-btn" id="back-from-upload">←</button>
+            <div class="header-content">
+                <h1 id="upload-title">Upload Your Document</h1>
+            </div>
+        </header>
+        
+        <main class="content">
+            <div class="upload-container">
+                <div class="upload-placeholder" id="upload-placeholder">
+                    <div class="upload-icon">📤</div>
+                    <p>Click to Upload</p>
+                    <p class="upload-hint">Select a file from your device (PDF, JPG, PNG)</p>
+                </div>
+                <input type="file" id="file-input" accept="image/*,.pdf" style="display: none;">
+            </div>
+            
+            <div class="upload-actions">
+                <button class="btn-primary" id="confirm-upload" disabled>Confirm Upload</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard-screen" class="screen">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Dashboard</h1>
+                <p class="header-subtitle">Your credit readiness overview</p>
+            </div>
+            <button class="nav-btn" id="view-documents-btn" title="View Documents">📄</button>
+        </header>
+        
+        <main class="content">
+            <!-- Header Summary -->
+            <div class="header-summary">
+                <div class="business-name">Lakshmi Enterprises</div>
+                <div class="detailed-summary" id="detailed-summary">
+                    Your documentation is 45% complete. You have uploaded 5 required documents, with 3 still pending. One document contains inconsistencies that may affect credit approval. Based on your current profile, your estimated credit readiness score is 63/100.
+                </div>
+            </div>
+
+            <!-- Documentation Status Snapshot -->
+            <div class="status-snapshot">
+                <h2 class="section-title">Documentation Status</h2>
+                <div class="status-cards">
+                    <div class="status-card card-uploaded">
+                        <div class="status-icon">✅</div>
+                        <div class="status-number">5</div>
+                        <div class="status-label">Documents Uploaded</div>
+                    </div>
+                    <div class="status-card card-missing">
+                        <div class="status-icon">⚠️</div>
+                        <div class="status-number missing">3</div>
+                        <div class="status-label">Documents Missing</div>
+                    </div>
+                    <div class="status-card card-error">
+                        <div class="status-icon">❌</div>
+                        <div class="status-number error">1</div>
+                        <div class="status-label">Critical Errors</div>
+                    </div>
+                    <div class="status-card card-score highlight">
+                        <div class="status-icon">📊</div>
+                        <div class="status-number score">63</div>
+                        <div class="status-label">Credit Readiness Score</div>
+                        <div class="score-subtitle">out of 100</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loan Recommendations -->
+            <div class="loan-recommendations">
+                <h2 class="section-title">Recommended Loan Schemes for You</h2>
+                <div id="loan-list" class="loan-list">
+                    <!-- Loans will be added here dynamically -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Detailed Loan Modal (for PMEGP only) -->
+    <div id="loan-detail-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="loan-modal-title">PMEGP Loan - Detailed Information</h2>
+                <button class="close-btn" id="close-loan-modal">&times;</button>
+            </div>
+            <div class="loan-detail-content" id="loan-detail-content">
+                <!-- Content will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

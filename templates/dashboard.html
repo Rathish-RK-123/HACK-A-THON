@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreditGuide - Dashboard</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            /* Light Theme (Default) */
+            --bg-body: #f5f7fa;
+            --bg-card: #ffffff;
+            --text-primary: #1F2937;
+            --text-secondary: #4B5563;
+            --text-muted: #9CA3AF;
+            --border-color: #e5e7eb;
+            
+            /* Upload Buttons */
+            --upload-btn-bg: #eef2ff;
+            --upload-btn-text: #667eea;
+            --upload-btn-border: #e0e7ff;
+            --upload-btn-hover: #667eea;
+            
+            /* Chatbot Specifics */
+            --chat-bg: #ffffff;
+            --chat-header-text: #1F2937;
+            --msg-bot-bg: #f3f4f6;
+            --msg-bot-text: #1f2937;
+            --msg-user-bg: #eef2ff;
+            --msg-user-text: #1e3a8a;
+            --input-bg: #f9fafb;
+            --input-border: #f3f4f6;
+
+            /* Common Gradients & Shadows */
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gemini-grad: linear-gradient(135deg, #4b90ff 0%, #ff5546 100%);
+            --gemini-bg: linear-gradient(135deg, #1c7ed6 0%, #9d4edd 100%);
+            --card-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* Dark Theme Overrides */
+        [data-theme="dark"] {
+            --bg-body: #111827;
+            --bg-card: #1F2937;
+            --text-primary: #F9FAFB;
+            --text-secondary: #D1D5DB;
+            --text-muted: #9CA3AF;
+            --border-color: #374151;
+
+            /* Upload Buttons Dark */
+            --upload-btn-bg: #374151;
+            --upload-btn-text: #818cf8;
+            --upload-btn-border: #4B5563;
+            --upload-btn-hover: #6366f1;
+
+            /* Chatbot Dark */
+            --chat-bg: #1F2937;
+            --chat-header-text: #F9FAFB;
+            --msg-bot-bg: #374151;
+            --msg-bot-text: #F9FAFB;
+            --msg-user-bg: #312e81; /* Darker blue */
+            --msg-user-text: #e0e7ff;
+            --input-bg: #111827;
+            --input-border: #374151;
+            
+            --card-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        body {
+            font-family: -apple-system, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            margin: 0;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        /* Header */
+        .app-header {
+            background: var(--gradient-primary);
+            padding: 20px 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header-left h1 { margin: 0; font-size: 24px; }
+        .header-subtitle { margin: 5px 0 0; opacity: 0.9; font-size: 14px; }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+        .theme-toggle:hover { background: rgba(255,255,255,0.3); }
+
+        .logout-link {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .logout-link:hover { background: rgba(255,255,255,0.3); }
+        
+        /* Content */
+        .content { padding: 32px; max-width: 1200px; margin: 0 auto; }
+        
+        .header-summary {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            transition: background 0.3s;
+        }
+        .business-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #764ba2; 
+            margin-bottom: 10px;
+        }
+        [data-theme="dark"] .business-name { color: #a78bfa; }
+
+        /* Status Cards */
+        .status-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .status-card {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: background 0.3s;
+        }
+        .status-number { font-size: 36px; font-weight: 800; color: #10B981; margin: 10px 0; }
+        .status-label { color: var(--text-secondary); font-size: 14px; }
+
+        /* Upload Section Styles */
+        .section-header {
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .doc-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .doc-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .doc-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .doc-icon {
+            font-size: 28px;
+            background: var(--bg-body); 
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .doc-details h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .doc-details span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Custom File Upload Button */
+        .file-upload-wrapper { position: relative; }
+
+        .file-upload-input {
+            position: absolute;
+            left: 0; top: 0; width: 100%; height: 100%;
+            opacity: 0; cursor: pointer;
+        }
+
+        .upload-btn {
+            background: var(--upload-btn-bg);
+            color: var(--upload-btn-text);
+            border: 1px solid var(--upload-btn-border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .upload-btn:hover {
+            background: var(--upload-btn-hover);
+            color: white;
+            border-color: var(--upload-btn-hover);
+        }
+
+        .upload-btn.uploaded {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10B981;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .upload-btn.uploaded:hover {
+            background: #10B981;
+            color: white;
+        }
+
+        .flash-messages { margin-bottom: 20px; }
+        .flash-msg {
+            background: rgba(16, 185, 129, 0.2);
+            color: #065f46;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #10B981;
+        }
+        [data-theme="dark"] .flash-msg { color: #d1fae5; }
+
+        /* --- GEMINI CHATBOT STYLES --- */
+
+        .chat-widget-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--gemini-bg);
+            color: white;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 4px 15px rgba(28, 126, 214, 0.4);
+            cursor: pointer;
+            font-size: 24px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .chat-widget-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 6px 20px rgba(157, 78, 221, 0.6);
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 450px;  
+            height: 750px; 
+            max-height: 80vh;
+            max-width: 90vw; 
+            background: var(--chat-bg);
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            
+            transform-origin: bottom right; 
+            transform: scale(0);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            visibility: hidden;
+        }
+
+        .chat-window.is-visible {
+            transform: scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .chat-header {
+            background: var(--chat-bg);
+            color: var(--chat-header-text);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 20px; 
+            background: var(--gemini-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sparkle-icon {
+            font-size: 20px;
+            animation: rotate-sparkle 3s infinite linear;
+            display: inline-block;
+        }
+
+        .chat-close {
+            background: var(--bg-body);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .chat-close:hover { background: var(--border-color); }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--chat-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 20px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            position: relative;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        /* --- NEW: Better Markdown Styling for Bot Messages --- */
+        .message p {
+            margin: 0 0 10px 0;
+        }
+        .message p:last-child {
+            margin-bottom: 0;
+        }
+        .message ul, .message ol {
+            margin: 5px 0 10px 20px; 
+            padding-left: 0;
+        }
+        .message li {
+            margin-bottom: 5px;
+        }
+        .message strong {
+            font-weight: 700;
+        }
+        /* ---------------------------------------------------- */
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            background: var(--msg-bot-bg);
+            color: var(--msg-bot-text);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            background: var(--msg-user-bg);
+            color: var(--msg-user-text);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Shimmer Animation for 'Thinking...' */
+        .message.thinking {
+            background: linear-gradient(90deg, var(--msg-bot-bg) 25%, var(--border-color) 50%, var(--msg-bot-bg) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            color: var(--text-muted);
+            font-style: italic;
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        @keyframes rotate-sparkle {
+            0% { transform: rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            background: var(--chat-bg);
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid var(--input-border);
+            border-radius: 30px;
+            outline: none;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .chat-input:focus {
+            border-color: #9d4edd;
+            box-shadow: 0 0 0 4px rgba(157, 78, 221, 0.1);
+        }
+
+        .chat-send {
+            background: var(--gemini-bg);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 18px;
+        }
+
+        .chat-send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(157, 78, 221, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-left">
+            <div class="header-content">
+                <h1>Welcome, {{ name }}</h1>
+                <p class="header-subtitle">Credit Readiness Dashboard</p>
+            </div>
+        </div>
+        
+        <div class="header-right">
+            <button class="theme-toggle" id="theme-toggle" title="Switch Theme">
+                🌙
+            </button>
+            <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        </div>
+    </header>
+    
+    <main class="content">
+        
+        {% set uploaded_docs = [
+            user.aadhaar_file,
+            user.pan_file,
+            user.bank_passbook_file,
+            user.udyam_file,
+            user.community_cert_file,
+            user.birth_cert_file,
+            user.electricity_bill_file,
+            user.gst_reg_file
+        ] %}
+        
+        {% set uploaded_count = uploaded_docs | select | list | length %}
+        {% set total_required = 8 %}
+        {% set missing_count = total_required - uploaded_count %}
+        {% set readiness_score = (uploaded_count / total_required * 100) | round | int %}
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-msg">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="header-summary">
+            <div class="business-name">{{ business if business else 'My Business' }}</div>
+            <p>
+                Your documentation is {{ readiness_score }}% complete. You have uploaded {{ uploaded_count }} required documents. 
+                Based on your profile, your estimated credit readiness score is {{ readiness_score }}/100.
+            </p>
+        </div>
+
+        <div class="status-cards">
+            <div class="status-card">
+                <div>✅</div>
+                <div class="status-number">{{ uploaded_count }}</div>
+                <div class="status-label">Documents Uploaded</div>
+            </div>
+            <div class="status-card">
+                <div>⚠️</div>
+                <div class="status-number" style="color:#F59E0B">{{ missing_count }}</div>
+                <div class="status-label">Documents Missing</div>
+            </div>
+            <div class="status-card">
+                <div>📊</div>
+                <div class="status-number" style="color:#764ba2">{{ readiness_score }}</div>
+                <div class="status-label">Readiness Score</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <span>Required Documents</span>
+        </div>
+
+        <form action="{{ url_for('upload_files') }}" method="POST" enctype="multipart/form-data">
+            <div class="upload-grid">
+                
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">🆔</div>
+                        <div class="doc-details">
+                            <h3>Aadhaar Card</h3>
+                            <span>Proof of Identity</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.aadhaar_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.aadhaar_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="aadhaar" id="file-aadhaar" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-aadhaar" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">💳</div>
+                        <div class="doc-details">
+                            <h3>PAN Card</h3>
+                            <span>Financial Identity</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.pan_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.pan_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="pan" id="file-pan" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-pan" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">🏦</div>
+                        <div class="doc-details">
+                            <h3>Bank Passbook</h3>
+                            <span>Proof of Account</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.bank_passbook_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.bank_passbook_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="bank_passbook" id="file-bank" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-bank" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">📋</div>
+                        <div class="doc-details">
+                            <h3>Udyam Registration</h3>
+                            <span>MSME Status</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.udyam_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.udyam_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="udyam" id="file-udyam" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-udyam" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">📜</div>
+                        <div class="doc-details">
+                            <h3>Community Cert.</h3>
+                            <span>Social Category</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.community_cert_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.community_cert_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="community_cert" id="file-comm" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-comm" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">🎂</div>
+                        <div class="doc-details">
+                            <h3>Birth Certificate</h3>
+                            <span>Age Proof</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.birth_cert_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.birth_cert_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="birth_cert" id="file-birth" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-birth" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">⚡</div>
+                        <div class="doc-details">
+                            <h3>Electricity Bill</h3>
+                            <span>Address Proof</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.electricity_bill_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.electricity_bill_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="electricity_bill" id="file-elec" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-elec" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">📊</div>
+                        <div class="doc-details">
+                            <h3>GST Registration</h3>
+                            <span>Tax Compliance</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.gst_reg_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.gst_reg_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="gst_reg" id="file-gst" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-gst" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+            
+            <div style="margin-top: 30px; text-align: right;">
+                <button type="submit" style="background: #764ba2; color: white; border: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">Save & Submit Documents</button>
+            </div>
+        </form>
+
+    </main>
+
+    <button class="chat-widget-btn" id="chat-toggle-btn">💬</button>
+
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <h3><span class="sparkle-icon">✨</span> Credit Assistant</h3>
+            <button class="chat-close" id="chat-close-btn">&times;</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Hello {{ name }}! I am your AI assistant. Ask me anything about your documents or loan schemes!</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask me anything...">
+            <button class="chat-send" id="chat-send-btn">➤</button>
+        </div>
+    </div>
+    <script>
+        // --- Existing File Upload Logic ---
+        function updateButton(input) {
+            const label = input.nextElementSibling;
+            if (input.files && input.files[0]) {
+                label.textContent = "File Selected";
+                label.classList.add('uploaded');
+            } else {
+                label.textContent = "Upload";
+                label.classList.remove('uploaded');
+            }
+        }
+
+        // --- THEME SWITCHER LOGIC ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        
+        // 1. Check LocalStorage on Load
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        themeToggleBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        // 2. Toggle Event Listener
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggleBtn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        });
+
+        // --- GEMINI CHATBOT LOGIC (ANIMATED) ---
+        const chatToggle = document.getElementById('chat-toggle-btn');
+        const chatWindow = document.getElementById('chat-window');
+        const chatClose = document.getElementById('chat-close-btn');
+        const chatInput = document.getElementById('chat-input');
+        const chatSend = document.getElementById('chat-send-btn');
+        const messagesContainer = document.getElementById('chat-messages');
+
+        // Toggle Chat Window with Animation Class
+        function toggleChat() {
+            chatWindow.classList.toggle('is-visible');
+            if (chatWindow.classList.contains('is-visible')) {
+                setTimeout(() => chatInput.focus(), 300); // Focus after animation
+            }
+        }
+
+        chatToggle.addEventListener('click', toggleChat);
+        chatClose.addEventListener('click', toggleChat);
+
+        // Send Message Function
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // 1. Add User Message
+            addMessage(message, 'user');
+            chatInput.value = '';
+            
+            // 2. Add "Thinking" State
+            const loadingId = addMessage('✨ AI is thinking...', 'bot', true);
+
+            try {
+                // 3. Send to Flask Backend
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                // 4. Remove loading and add Bot Response
+                removeMessage(loadingId);
+                addMessage(data.reply, 'bot');
+
+            } catch (error) {
+                removeMessage(loadingId);
+                addMessage("Sorry, I couldn't connect to the server.", 'bot');
+                console.error(error);
+            }
+        }
+
+        // --- Updated Helper: Add Message to UI with MARKDOWN PARSING ---
+        function addMessage(text, sender, isThinking = false) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            
+            if (isThinking) {
+                div.classList.add('thinking');
+                div.id = 'temp-loading-msg';
+                div.textContent = text;
+            } else if (sender === 'bot') {
+                // USE MARKED.JS TO PARSE MARKDOWN TO HTML
+                div.innerHTML = marked.parse(text);
+            } else {
+                div.textContent = text;
+            }
+            
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return div.id;
+        }
+
+        // Helper: Remove Message
+        function removeMessage(id) {
+            const el = document.getElementById('temp-loading-msg');
+            if(el) el.remove();
+        }
+
+        // Event Listeners
+        chatSend.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
