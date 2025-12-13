@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CreditGuide - Financial Dashboard</title>
+    <title>SheScale Dashboard</title>
     
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
@@ -88,7 +88,7 @@
         }
         
         .header-left h1 { margin: 0; font-size: 24px; }
-        .header-subtitle { margin: 5px 0 0; opacity: 0.9; font-size: 14px; }
+        .header-subtitle { margin: 5px 0 0; opacity: 0.9; font-size: 40px; font-weight: 800;}
         
         .header-right {
             display: flex;
@@ -135,11 +135,14 @@
             margin-bottom: 30px;
             transition: background 0.3s;
         }
+        
+        /* --- UPDATED: BUSINESS NAME SIZE --- */
         .business-name {
-            font-size: 28px;
-            font-weight: 700;
+            font-size: 48px; /* Increased from 28px */
+            font-weight: 800;
             color: #764ba2; 
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
         }
         [data-theme="dark"] .business-name { color: #a78bfa; }
 
@@ -326,6 +329,73 @@
             font-size: 14px;
         }
 
+        /* --- SCHEMES SECTION STYLES --- */
+        .schemes-section { margin-top: 50px; animation: slideIn 0.6s ease-out; }
+        .schemes-header { text-align: center; margin-bottom: 30px; }
+        .schemes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        
+        .scheme-card {
+            background: var(--bg-card); 
+            border-radius: 20px; 
+            overflow: hidden; 
+            box-shadow: var(--card-shadow);
+            border-top: 5px solid #764ba2; 
+            transition: transform 0.3s; 
+            display: flex; 
+            flex-direction: column;
+            cursor: pointer;
+        }
+        .scheme-card:hover { transform: translateY(-5px); }
+        
+        .scheme-body { padding: 24px; flex: 1; }
+        
+        .scheme-badge { 
+            background: var(--upload-btn-bg); 
+            color: #667eea; 
+            padding: 4px 10px; 
+            border-radius: 20px; 
+            font-size: 12px; 
+            font-weight: bold; 
+        }
+        
+        .scheme-title { 
+            font-size: 18px; 
+            font-weight: 700; 
+            margin: 10px 0; 
+            color: var(--text-primary);
+        }
+        
+        .scheme-stats { 
+            display: flex; 
+            justify-content: space-between; 
+            background: var(--bg-body); 
+            padding: 15px; 
+            border-radius: 10px; 
+            margin: 15px 0; 
+        }
+        
+        .stat-val { display: block; font-weight: 800; font-size: 15px; color: var(--text-primary); }
+        .stat-lbl { font-size: 11px; opacity: 0.7; text-transform: uppercase; color: var(--text-secondary); }
+        
+        .reason { 
+            font-size: 13px; 
+            font-style: italic; 
+            color: var(--text-secondary); 
+            border-left: 3px solid #10B981; 
+            padding-left: 10px; 
+        }
+        
+        .apply-btn {
+            display: block; 
+            width: 100%; 
+            padding: 15px; 
+            background: var(--text-primary); 
+            color: var(--bg-card); 
+            text-align: center; 
+            text-decoration: none; 
+            font-weight: 600;
+        }
+
         /* --- GEMINI CHATBOT STYLES --- */
 
         .chat-widget-btn {
@@ -411,7 +481,7 @@
             display: inline-block;
         }
 
-        .chat-close {
+        .chat-close, .chat-download {
             background: var(--bg-body);
             border: none;
             color: var(--text-secondary);
@@ -424,8 +494,9 @@
             align-items: center;
             justify-content: center;
             transition: background 0.2s;
+            margin-left: 8px;
         }
-        .chat-close:hover { background: var(--border-color); }
+        .chat-close:hover, .chat-download:hover { background: var(--border-color); }
 
         .chat-messages {
             flex: 1;
@@ -447,22 +518,11 @@
             animation: slideIn 0.3s ease-out forwards;
         }
 
-        .message p {
-            margin: 0 0 10px 0;
-        }
-        .message p:last-child {
-            margin-bottom: 0;
-        }
-        .message ul, .message ol {
-            margin: 5px 0 10px 20px; 
-            padding-left: 0;
-        }
-        .message li {
-            margin-bottom: 5px;
-        }
-        .message strong {
-            font-weight: 700;
-        }
+        .message p { margin: 0 0 10px 0; }
+        .message p:last-child { margin-bottom: 0; }
+        .message ul, .message ol { margin: 5px 0 10px 20px; padding-left: 0; }
+        .message li { margin-bottom: 5px; }
+        .message strong { font-weight: 700; }
 
         @keyframes slideIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -507,10 +567,28 @@
             padding: 20px;
             border-top: 1px solid var(--border-color);
             display: flex;
+            align-items: center;
             gap: 12px;
             background: var(--chat-bg);
             border-bottom-left-radius: 24px;
             border-bottom-right-radius: 24px;
+        }
+
+        /* --- DOWNLOAD BUTTON STYLES --- */
+        .chat-download-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+            padding: 0;
+        }
+        
+        .chat-download-btn:hover {
+            color: var(--text-primary);
         }
 
         .chat-input {
@@ -557,7 +635,7 @@
         <div class="header-left">
             <div class="header-content">
                 <h1>Welcome, {{ name }}</h1>
-                <p class="header-subtitle">Credit Readiness Dashboard</p>
+                <p class="header-subtitle">SheScale Dashboard</p>
             </div>
         </div>
         
@@ -601,7 +679,7 @@
             <div class="business-name">{{ business if business else 'My Business' }}</div>
             <p>
                 Your financial profile is {{ readiness_score }}% complete. You have uploaded {{ uploaded_count }} required documents. 
-                Based on your submissions, your estimated credit readiness score is {{ readiness_score }}/100.
+                Based on your submissions, your estimated SheScale score is {{ readiness_score }}/100.
             </p>
         </div>
 
@@ -776,10 +854,53 @@
 
             </div>
             
-            <div style="margin-top: 30px; text-align: right;">
-                <button type="submit" style="background: #764ba2; color: white; border: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">Save & Submit Documents</button>
-            </div>
+            {% if missing_count > 0 %}
+                <div style="margin-top: 30px; text-align: right;">
+                    <button type="submit" style="background: #764ba2; color: white; border: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">Save & Submit Documents</button>
+                </div>
+            {% else %}
+                <div style="margin-top: 30px; text-align: center; padding: 20px; background: rgba(16, 185, 129, 0.1); border-radius: 12px; color: #065f46;">
+                    <h3 style="margin: 0; color: #10B981;">🎉 All Documents Submitted</h3>
+                    <p style="margin: 5px 0 0 0;">Your profile is complete.</p>
+                </div>
+            {% endif %}
         </form>
+
+        {% if suggestions %}
+        <div class="schemes-section">
+            <div class="schemes-header">
+                <h2>💰 Recommended Credit Opportunities</h2>
+                <p>Based on our AI analysis of your documents, you qualify for:</p>
+            </div>
+
+            <div class="schemes-grid">
+                {% for item in suggestions %}
+                <div class="scheme-card" onclick="triggerSchemeChat('{{ item.name }}')">
+                    <div class="scheme-body">
+                        <span class="scheme-badge">{{ item.type }}</span>
+                        <h3 class="scheme-title">{{ item.name }}</h3>
+                        
+                        <div class="scheme-stats">
+                            <div>
+                                <span class="stat-val">{{ item.amount }}</span>
+                                <span class="stat-lbl">Max Amount</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="stat-val">{{ item.roi }}</span>
+                                <span class="stat-lbl">Interest</span>
+                            </div>
+                        </div>
+
+                        <div class="reason">
+                            "{{ item.reason }}"
+                        </div>
+                    </div>
+                    <a href="#" class="apply-btn" onclick="triggerSchemeChat('{{ item.name }}'); return false;">Check Eligibility & Apply</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
 
     </main>
 
@@ -800,6 +921,14 @@
             <div class="message bot">Hello {{ name }}! I am your AI assistant. I can help analyze your financial documents and loan eligibility.</div>
         </div>
         <div class="chat-input-area">
+            <button class="chat-download-btn" onclick="downloadChat()" title="Download Chat">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 17V3"></path>
+                    <path d="M6 11l6 6 6-6"></path>
+                    <path d="M19 21H5"></path>
+                </svg>
+            </button>
+            
             <input type="text" class="chat-input" id="chat-input" placeholder="Ask about your credit score, reports...">
             <button class="chat-send" id="chat-send-btn">➤</button>
         </div>
@@ -818,7 +947,6 @@
             }
         }
 
-        // --- NEW: TRIGGER LOADING ANIMATION ON SUBMIT ---
         const uploadForm = document.getElementById('upload-form');
         const loader = document.getElementById('loading-overlay');
 
@@ -860,15 +988,71 @@
             }
         }
 
+        function triggerSchemeChat(schemeName) {
+            if (!chatWindow.classList.contains('is-visible')) {
+                chatWindow.classList.add('is-visible');
+            }
+            const prompt = `Tell me more about the ${schemeName}. Am I eligible based on my uploaded documents?`;
+            sendMessage(prompt);
+        }
+
         chatToggle.addEventListener('click', toggleChat);
         chatClose.addEventListener('click', toggleChat);
 
-        async function sendMessage() {
-            const message = chatInput.value.trim();
+        // --- NEW: DOWNLOAD CHAT FUNCTION ---
+        async function downloadChat() {
+            const msgs = [];
+            // Scrape messages from DOM
+            document.querySelectorAll('.message').forEach(msg => {
+                // Ignore the thinking bubbles
+                if(msg.classList.contains('thinking')) return;
+
+                const role = msg.classList.contains('user') ? 'User' : 'Assistant';
+                // Use innerText to strip HTML tags for the Word doc
+                msgs.push({ role: role, content: msg.innerText });
+            });
+
+            if (msgs.length === 0) {
+                alert("No chat history to download.");
+                return;
+            }
+
+            try {
+                const response = await fetch('/download_chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ history: msgs })
+                });
+
+                if (response.ok) {
+                    // Create a blob from the response and trigger download
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Chat_Transcript.docx';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    alert("Failed to download chat. Ensure python-docx is installed on server.");
+                }
+            } catch (error) {
+                console.error("Download failed:", error);
+                alert("An error occurred while downloading.");
+            }
+        }
+
+        async function sendMessage(manualText = null) {
+            const message = manualText || chatInput.value.trim();
             if (!message) return;
 
             addMessage(message, 'user');
-            chatInput.value = '';
+            
+            if (!manualText) {
+                chatInput.value = '';
+            }
             
             const loadingId = addMessage('✨ AI is analyzing your reports...', 'bot', true);
 
@@ -914,7 +1098,7 @@
             if(el) el.remove();
         }
 
-        chatSend.addEventListener('click', sendMessage);
+        chatSend.addEventListener('click', () => sendMessage());
         chatInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') sendMessage();
         });
