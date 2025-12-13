@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CreditGuide - Dashboard</title>
+    <title>CreditGuide - Financial Dashboard</title>
     
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
@@ -274,6 +274,58 @@
         }
         [data-theme="dark"] .flash-msg { color: #d1fae5; }
 
+        /* --- LOADING OVERLAY STYLES --- */
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        [data-theme="dark"] .loading-overlay {
+            background: rgba(17, 24, 39, 0.9);
+        }
+
+        .loading-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .spinner {
+            width: 60px; height: 60px;
+            border: 6px solid var(--upload-btn-bg);
+            border-top: 6px solid #764ba2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 25px;
+        }
+
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+
+        .loading-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .loading-subtext {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
         /* --- GEMINI CHATBOT STYLES --- */
 
         .chat-widget-btn {
@@ -395,7 +447,6 @@
             animation: slideIn 0.3s ease-out forwards;
         }
 
-        /* --- NEW: Better Markdown Styling for Bot Messages --- */
         .message p {
             margin: 0 0 10px 0;
         }
@@ -412,7 +463,6 @@
         .message strong {
             font-weight: 700;
         }
-        /* ---------------------------------------------------- */
 
         @keyframes slideIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -433,7 +483,6 @@
             border-bottom-right-radius: 4px;
         }
 
-        /* Shimmer Animation for 'Thinking...' */
         .message.thinking {
             background: linear-gradient(90deg, var(--msg-bot-bg) 25%, var(--border-color) 50%, var(--msg-bot-bg) 75%);
             background-size: 200% 100%;
@@ -523,14 +572,14 @@
     <main class="content">
         
         {% set uploaded_docs = [
-            user.aadhaar_file,
-            user.pan_file,
-            user.bank_passbook_file,
-            user.udyam_file,
-            user.community_cert_file,
-            user.birth_cert_file,
-            user.electricity_bill_file,
-            user.gst_reg_file
+            user.bank_statement_file,
+            user.credit_report_file,
+            user.income_proof_file,
+            user.gst_report_file,
+            user.eligibility_report_file,
+            user.loan_statement_file,
+            user.kyc_report_file,
+            user.business_financials_file
         ] %}
         
         {% set uploaded_count = uploaded_docs | select | list | length %}
@@ -551,8 +600,8 @@
         <div class="header-summary">
             <div class="business-name">{{ business if business else 'My Business' }}</div>
             <p>
-                Your documentation is {{ readiness_score }}% complete. You have uploaded {{ uploaded_count }} required documents. 
-                Based on your profile, your estimated credit readiness score is {{ readiness_score }}/100.
+                Your financial profile is {{ readiness_score }}% complete. You have uploaded {{ uploaded_count }} required documents. 
+                Based on your submissions, your estimated credit readiness score is {{ readiness_score }}/100.
             </p>
         </div>
 
@@ -560,12 +609,12 @@
             <div class="status-card">
                 <div>✅</div>
                 <div class="status-number">{{ uploaded_count }}</div>
-                <div class="status-label">Documents Uploaded</div>
+                <div class="status-label">Files Uploaded</div>
             </div>
             <div class="status-card">
                 <div>⚠️</div>
                 <div class="status-number" style="color:#F59E0B">{{ missing_count }}</div>
-                <div class="status-label">Documents Missing</div>
+                <div class="status-label">Files Missing</div>
             </div>
             <div class="status-card">
                 <div>📊</div>
@@ -575,61 +624,25 @@
         </div>
 
         <div class="section-header">
-            <span>Required Documents</span>
+            <span>Financial & Legal Documents</span>
         </div>
 
-        <form action="{{ url_for('upload_files') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ url_for('upload_files') }}" method="POST" enctype="multipart/form-data" id="upload-form">
             <div class="upload-grid">
                 
                 <div class="doc-card">
                     <div class="doc-info">
-                        <div class="doc-icon">🆔</div>
-                        <div class="doc-details">
-                            <h3>Aadhaar Card</h3>
-                            <span>Proof of Identity</span>
-                        </div>
-                    </div>
-                    <div class="file-upload-wrapper">
-                        {% if user.aadhaar_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.aadhaar_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
-                        {% else %}
-                            <input type="file" name="aadhaar" id="file-aadhaar" class="file-upload-input" onchange="updateButton(this)">
-                            <label for="file-aadhaar" class="upload-btn">Upload</label>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="doc-card">
-                    <div class="doc-info">
-                        <div class="doc-icon">💳</div>
-                        <div class="doc-details">
-                            <h3>PAN Card</h3>
-                            <span>Financial Identity</span>
-                        </div>
-                    </div>
-                    <div class="file-upload-wrapper">
-                        {% if user.pan_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.pan_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
-                        {% else %}
-                            <input type="file" name="pan" id="file-pan" class="file-upload-input" onchange="updateButton(this)">
-                            <label for="file-pan" class="upload-btn">Upload</label>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="doc-card">
-                    <div class="doc-info">
                         <div class="doc-icon">🏦</div>
                         <div class="doc-details">
-                            <h3>Bank Passbook</h3>
-                            <span>Proof of Account</span>
+                            <h3>Bank Statement</h3>
+                            <span>Last 6 Months</span>
                         </div>
                     </div>
                     <div class="file-upload-wrapper">
-                        {% if user.bank_passbook_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.bank_passbook_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% if user.bank_statement_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.bank_statement_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
                         {% else %}
-                            <input type="file" name="bank_passbook" id="file-bank" class="file-upload-input" onchange="updateButton(this)">
+                            <input type="file" name="bank_statement" id="file-bank" class="file-upload-input" onchange="updateButton(this)">
                             <label for="file-bank" class="upload-btn">Upload</label>
                         {% endif %}
                     </div>
@@ -637,18 +650,72 @@
 
                 <div class="doc-card">
                     <div class="doc-info">
-                        <div class="doc-icon">📋</div>
+                        <div class="doc-icon">📉</div>
                         <div class="doc-details">
-                            <h3>Udyam Registration</h3>
-                            <span>MSME Status</span>
+                            <h3>Credit Report</h3>
+                            <span>CIBIL/Experian</span>
                         </div>
                     </div>
                     <div class="file-upload-wrapper">
-                        {% if user.udyam_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.udyam_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% if user.credit_report_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.credit_report_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
                         {% else %}
-                            <input type="file" name="udyam" id="file-udyam" class="file-upload-input" onchange="updateButton(this)">
-                            <label for="file-udyam" class="upload-btn">Upload</label>
+                            <input type="file" name="credit_report" id="file-credit" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-credit" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">💰</div>
+                        <div class="doc-details">
+                            <h3>Income Proof</h3>
+                            <span>ITR or Salary Slips</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.income_proof_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.income_proof_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="income_proof" id="file-income" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-income" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">🧾</div>
+                        <div class="doc-details">
+                            <h3>GST Report</h3>
+                            <span>Returns Filing</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.gst_report_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.gst_report_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="gst_report" id="file-gst" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-gst" class="upload-btn">Upload</label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-info">
+                        <div class="doc-icon">✅</div>
+                        <div class="doc-details">
+                            <h3>Bank Internal Report</h3>
+                            <span>Eligibility Check</span>
+                        </div>
+                    </div>
+                    <div class="file-upload-wrapper">
+                        {% if user.eligibility_report_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.eligibility_report_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% else %}
+                            <input type="file" name="eligibility_report" id="file-eligibility" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-eligibility" class="upload-btn">Upload</label>
                         {% endif %}
                     </div>
                 </div>
@@ -657,52 +724,34 @@
                     <div class="doc-info">
                         <div class="doc-icon">📜</div>
                         <div class="doc-details">
-                            <h3>Community Cert.</h3>
-                            <span>Social Category</span>
+                            <h3>Loan Statement</h3>
+                            <span>Existing Loans</span>
                         </div>
                     </div>
                     <div class="file-upload-wrapper">
-                        {% if user.community_cert_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.community_cert_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% if user.loan_statement_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.loan_statement_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
                         {% else %}
-                            <input type="file" name="community_cert" id="file-comm" class="file-upload-input" onchange="updateButton(this)">
-                            <label for="file-comm" class="upload-btn">Upload</label>
+                            <input type="file" name="loan_statement" id="file-loan" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-loan" class="upload-btn">Upload</label>
                         {% endif %}
                     </div>
                 </div>
 
                 <div class="doc-card">
                     <div class="doc-info">
-                        <div class="doc-icon">🎂</div>
+                        <div class="doc-icon">🆔</div>
                         <div class="doc-details">
-                            <h3>Birth Certificate</h3>
-                            <span>Age Proof</span>
+                            <h3>KYC Report</h3>
+                            <span>Identity/Address</span>
                         </div>
                     </div>
                     <div class="file-upload-wrapper">
-                        {% if user.birth_cert_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.birth_cert_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% if user.kyc_report_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.kyc_report_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
                         {% else %}
-                            <input type="file" name="birth_cert" id="file-birth" class="file-upload-input" onchange="updateButton(this)">
-                            <label for="file-birth" class="upload-btn">Upload</label>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="doc-card">
-                    <div class="doc-info">
-                        <div class="doc-icon">⚡</div>
-                        <div class="doc-details">
-                            <h3>Electricity Bill</h3>
-                            <span>Address Proof</span>
-                        </div>
-                    </div>
-                    <div class="file-upload-wrapper">
-                        {% if user.electricity_bill_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.electricity_bill_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
-                        {% else %}
-                            <input type="file" name="electricity_bill" id="file-elec" class="file-upload-input" onchange="updateButton(this)">
-                            <label for="file-elec" class="upload-btn">Upload</label>
+                            <input type="file" name="kyc_report" id="file-kyc" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-kyc" class="upload-btn">Upload</label>
                         {% endif %}
                     </div>
                 </div>
@@ -711,16 +760,16 @@
                     <div class="doc-info">
                         <div class="doc-icon">📊</div>
                         <div class="doc-details">
-                            <h3>GST Registration</h3>
-                            <span>Tax Compliance</span>
+                            <h3>Financial Reports</h3>
+                            <span>Balance Sheet/P&L</span>
                         </div>
                     </div>
                     <div class="file-upload-wrapper">
-                        {% if user.gst_reg_file %}
-                            <a href="{{ url_for('static', filename='uploads/' + user.gst_reg_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
+                        {% if user.business_financials_file %}
+                            <a href="{{ url_for('static', filename='uploads/' + user.business_financials_file) }}" target="_blank" class="upload-btn uploaded">View File</a>
                         {% else %}
-                            <input type="file" name="gst_reg" id="file-gst" class="file-upload-input" onchange="updateButton(this)">
-                            <label for="file-gst" class="upload-btn">Upload</label>
+                            <input type="file" name="business_financials" id="file-biz" class="file-upload-input" onchange="updateButton(this)">
+                            <label for="file-biz" class="upload-btn">Upload</label>
                         {% endif %}
                     </div>
                 </div>
@@ -734,6 +783,12 @@
 
     </main>
 
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Analyzing Documents...</div>
+        <div class="loading-subtext">Extracting financial data for your assistant</div>
+    </div>
+
     <button class="chat-widget-btn" id="chat-toggle-btn">💬</button>
 
     <div class="chat-window" id="chat-window">
@@ -742,13 +797,14 @@
             <button class="chat-close" id="chat-close-btn">&times;</button>
         </div>
         <div class="chat-messages" id="chat-messages">
-            <div class="message bot">Hello {{ name }}! I am your AI assistant. Ask me anything about your documents or loan schemes!</div>
+            <div class="message bot">Hello {{ name }}! I am your AI assistant. I can help analyze your financial documents and loan eligibility.</div>
         </div>
         <div class="chat-input-area">
-            <input type="text" class="chat-input" id="chat-input" placeholder="Ask me anything...">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask about your credit score, reports...">
             <button class="chat-send" id="chat-send-btn">➤</button>
         </div>
     </div>
+    
     <script>
         // --- Existing File Upload Logic ---
         function updateButton(input) {
@@ -762,16 +818,24 @@
             }
         }
 
+        // --- NEW: TRIGGER LOADING ANIMATION ON SUBMIT ---
+        const uploadForm = document.getElementById('upload-form');
+        const loader = document.getElementById('loading-overlay');
+
+        if (uploadForm) {
+            uploadForm.addEventListener('submit', function() {
+                loader.classList.add('active');
+            });
+        }
+
         // --- THEME SWITCHER LOGIC ---
         const themeToggleBtn = document.getElementById('theme-toggle');
         const htmlElement = document.documentElement;
         
-        // 1. Check LocalStorage on Load
         const savedTheme = localStorage.getItem('theme') || 'light';
         htmlElement.setAttribute('data-theme', savedTheme);
         themeToggleBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
 
-        // 2. Toggle Event Listener
         themeToggleBtn.addEventListener('click', () => {
             const currentTheme = htmlElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'light' ? 'dark' : 'light';
@@ -781,7 +845,7 @@
             themeToggleBtn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
         });
 
-        // --- GEMINI CHATBOT LOGIC (ANIMATED) ---
+        // --- GEMINI CHATBOT LOGIC ---
         const chatToggle = document.getElementById('chat-toggle-btn');
         const chatWindow = document.getElementById('chat-window');
         const chatClose = document.getElementById('chat-close-btn');
@@ -789,31 +853,26 @@
         const chatSend = document.getElementById('chat-send-btn');
         const messagesContainer = document.getElementById('chat-messages');
 
-        // Toggle Chat Window with Animation Class
         function toggleChat() {
             chatWindow.classList.toggle('is-visible');
             if (chatWindow.classList.contains('is-visible')) {
-                setTimeout(() => chatInput.focus(), 300); // Focus after animation
+                setTimeout(() => chatInput.focus(), 300);
             }
         }
 
         chatToggle.addEventListener('click', toggleChat);
         chatClose.addEventListener('click', toggleChat);
 
-        // Send Message Function
         async function sendMessage() {
             const message = chatInput.value.trim();
             if (!message) return;
 
-            // 1. Add User Message
             addMessage(message, 'user');
             chatInput.value = '';
             
-            // 2. Add "Thinking" State
-            const loadingId = addMessage('✨ AI is thinking...', 'bot', true);
+            const loadingId = addMessage('✨ AI is analyzing your reports...', 'bot', true);
 
             try {
-                // 3. Send to Flask Backend
                 const response = await fetch('/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -821,8 +880,6 @@
                 });
 
                 const data = await response.json();
-                
-                // 4. Remove loading and add Bot Response
                 removeMessage(loadingId);
                 addMessage(data.reply, 'bot');
 
@@ -833,7 +890,6 @@
             }
         }
 
-        // --- Updated Helper: Add Message to UI with MARKDOWN PARSING ---
         function addMessage(text, sender, isThinking = false) {
             const div = document.createElement('div');
             div.className = `message ${sender}`;
@@ -843,7 +899,6 @@
                 div.id = 'temp-loading-msg';
                 div.textContent = text;
             } else if (sender === 'bot') {
-                // USE MARKED.JS TO PARSE MARKDOWN TO HTML
                 div.innerHTML = marked.parse(text);
             } else {
                 div.textContent = text;
@@ -854,13 +909,11 @@
             return div.id;
         }
 
-        // Helper: Remove Message
         function removeMessage(id) {
             const el = document.getElementById('temp-loading-msg');
             if(el) el.remove();
         }
 
-        // Event Listeners
         chatSend.addEventListener('click', sendMessage);
         chatInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') sendMessage();

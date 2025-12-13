@@ -1,4 +1,3 @@
-# models.py
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 
@@ -11,12 +10,22 @@ class User(UserMixin, db.Model):
     password = db.Column(db.String(150), nullable=False)
     business_name = db.Column(db.String(150), nullable=True)
     
-    # These must match the names in the 'document_types' list in app.py + '_file'
-    aadhaar_file = db.Column(db.String(255), nullable=True)
-    pan_file = db.Column(db.String(255), nullable=True)
-    bank_passbook_file = db.Column(db.String(255), nullable=True)
-    udyam_file = db.Column(db.String(255), nullable=True)
-    community_cert_file = db.Column(db.String(255), nullable=True)
-    birth_cert_file = db.Column(db.String(255), nullable=True)
-    electricity_bill_file = db.Column(db.String(255), nullable=True)
-    gst_reg_file = db.Column(db.String(255), nullable=True)
+    # --- File Path Columns (The 8 Specific Requirements) ---
+    bank_statement_file = db.Column(db.String(255), nullable=True)
+    credit_report_file = db.Column(db.String(255), nullable=True)
+    income_proof_file = db.Column(db.String(255), nullable=True)
+    gst_report_file = db.Column(db.String(255), nullable=True)
+    eligibility_report_file = db.Column(db.String(255), nullable=True) # Bank's Internal Eligibility
+    loan_statement_file = db.Column(db.String(255), nullable=True)     # Loan Account Statement
+    kyc_report_file = db.Column(db.String(255), nullable=True)         # KYC Verification
+    business_financials_file = db.Column(db.String(255), nullable=True) # MSME/Business Reports
+
+    # --- OCR Text Columns (For Chatbot Context) ---
+    bank_statement_text = db.Column(db.Text, nullable=True)
+    credit_report_text = db.Column(db.Text, nullable=True)
+    income_proof_text = db.Column(db.Text, nullable=True)
+    gst_report_text = db.Column(db.Text, nullable=True)
+    eligibility_report_text = db.Column(db.Text, nullable=True)
+    loan_statement_text = db.Column(db.Text, nullable=True)
+    kyc_report_text = db.Column(db.Text, nullable=True)
+    business_financials_text = db.Column(db.Text, nullable=True)
